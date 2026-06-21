@@ -40,6 +40,7 @@ function writeSettings(next) {
 let mainWindow = null;
 
 const createWindow = () => {
+  const iconPath = path.join(__dirname, '../assets/icon.png');
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 820,
@@ -48,6 +49,7 @@ const createWindow = () => {
     backgroundColor: '#0b0d12',
     title: 'Refly Flow — Live Face Swapper',
     autoHideMenuBar: true,
+    icon: iconPath,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
