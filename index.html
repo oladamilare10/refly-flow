@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Refly Flow — Live Face Swapper</title>
+  </head>
+  <body>
+    <!-- ===================== STARTUP / FLOW ANIMATION ===================== -->
+    <div id="splash" class="splash">
+      <div class="splash-inner">
+        <div class="logo-mark">RF</div>
+        <h1 class="splash-title">Refly Flow</h1>
+        <p class="splash-sub">Real-time AI face swapper</p>
+
+        <div class="flow">
+          <div class="flow-node" data-step="1">
+            <div class="flow-icon">🎥</div>
+            <span>Camera</span>
+          </div>
+          <div class="flow-arrow"><span class="dot"></span></div>
+          <div class="flow-node" data-step="2">
+            <div class="flow-icon">✨</div>
+            <span>Decart AI</span>
+          </div>
+          <div class="flow-arrow"><span class="dot"></span></div>
+          <div class="flow-node" data-step="3">
+            <div class="flow-icon">🖥️</div>
+            <span>OBS / Output</span>
+          </div>
+        </div>
+
+        <div class="splash-progress"><div class="splash-bar"></div></div>
+        <p id="splashStatus" class="splash-status">Booting engine…</p>
+      </div>
+    </div>
+
+    <!-- ===================== MAIN APP ===================== -->
+    <div id="app" class="app hidden">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo-mark sm">RF</div>
+          <div>
+            <div class="brand-title">Refly Flow</div>
+            <div class="brand-sub">Live Face Swapper</div>
+          </div>
+        </div>
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Idle</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="btnObs" class="btn ghost" title="Clean output for OBS capture">OBS Mode</button>
+          <button id="btnSettings" class="btn ghost">⚙ Settings</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <section class="video-wrap">
+          <div class="video-card">
+            <div class="video-label">Your Camera</div>
+            <video id="localVideo" autoplay muted playsinline></video>
+          </div>
+          <div class="video-card output">
+            <div class="video-label">AI Output</div>
+            <video id="remoteVideo" autoplay playsinline></video>
+            <div id="outputOverlay" class="output-overlay">
+              <div class="spinner"></div>
+              <p>Press <b>Start</b> to go live</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="controls">
+          <label class="ctl-label">Camera</label>
+          <select id="cameraSelect" class="select"></select>
+
+          <label class="ctl-label">Transformation prompt</label>
+          <textarea
+            id="promptInput"
+            class="textarea"
+            rows="3"
+            placeholder="Substitute the character with an anime-style hero with spiky silver hair and glowing blue eyes."
+          ></textarea>
+
+          <label class="checkbox">
+            <input type="checkbox" id="enhanceToggle" checked />
+            <span>Enhance prompt</span>
+          </label>
+
+          <label class="ctl-label">Reference image (optional)</label>
+          <div class="ref-image">
+            <div id="refThumb" class="ref-thumb empty">
+              <span id="refThumbText">No image</span>
+              <img id="refPreview" alt="" />
+            </div>
+            <div class="ref-actions">
+              <button id="btnUpload" class="btn">Upload picture</button>
+              <button id="btnClearImage" class="btn ghost" disabled>Clear</button>
+            </div>
+            <input id="fileInput" type="file" accept="image/*" hidden />
+          </div>
+          <p class="hint">Upload a face/photo to guide the look — used alongside your prompt.</p>
+
+          <label class="ctl-label">Quick presets</label>
+          <div id="presets" class="presets"></div>
+
+          <div class="ctl-actions">
+            <button id="btnStart" class="btn primary">▶ Start Live</button>
+            <button id="btnApply" class="btn" disabled>Apply Prompt</button>
+            <button id="btnStop" class="btn danger" disabled>■ Stop</button>
+          </div>
+
+          <div class="obs-help">
+            <details>
+              <summary>How to use with OBS Studio</summary>
+              <ol>
+                <li>Click <b>Start Live</b> and wait for the AI output.</li>
+                <li>Click <b>OBS Mode</b> to show only the output feed.</li>
+                <li>In OBS: <b>+ → Window Capture</b> → choose “Refly Flow”.</li>
+                <li>OBS <b>→ Start Virtual Camera</b>.</li>
+                <li>Select “OBS Virtual Camera” in Zoom / Meet / Teams.</li>
+              </ol>
+            </details>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- ===================== SETTINGS MODAL ===================== -->
+    <div id="settingsModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>Settings</h2>
+          <button id="btnCloseSettings" class="btn ghost icon">✕</button>
+        </div>
+
+        <label class="ctl-label">Decart API Key</label>
+        <input id="apiKeyInput" class="input" type="password" placeholder="dct_..." />
+        <p class="hint" id="keyHint"></p>
+
+        <label class="ctl-label">Model</label>
+        <select id="modelSelect" class="select">
+          <option value="lucy-latest">lucy-latest (recommended)</option>
+          <option value="lucy-2.1">lucy-2.1</option>
+          <option value="mirage_v2">mirage_v2</option>
+          <option value="lucy-restyle-latest">lucy-restyle-latest</option>
+        </select>
+
+        <div class="modal-actions">
+          <button id="btnSaveSettings" class="btn primary">Save</button>
+        </div>
+        <p class="hint">
+          Get a key at
+          <a href="https://docs.platform.decart.ai" target="_blank" rel="noreferrer"
+            >docs.platform.decart.ai</a
+          >. Your key is stored locally on this computer only.
+        </p>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script type="module" src="/src/renderer.js"></script>
+  </body>
+</html>
